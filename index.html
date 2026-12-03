@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis ventas · Modo iPhone</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"><style>
+/* VOICE: amable, directo, cero jerga contable
+   IDEA: la libreta de inventario del vendedor: cada equipo es una ficha
+   PICTURE: la banda verde con capital y ganancia, y debajo las fichas del stock
+   COLOUR and TYPE: blanco, tinta #0b0b10, verde #00a862; Space Grotesk + Inter
+   LAYOUT: una columna de teléfono: capital, botones, inventario, vendidos, resultados, gastos */
+:root,:root[data-theme]{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#a1a1a6;--line:#2c2c30;--mist:#141416;--g:#fff;--gt:#fff;--red:#ff6b6b;--card:#0b0b0c;--soft:#1c1c1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px 48px}
+h1,h2,.big,.btn{font-family:"Space Grotesk",Inter,sans-serif}
+header{padding:18px 0 8px}h1{font-size:22px;margin:0;font-weight:700}
+.band{background:#fff;color:#000;border-radius:22px;padding:20px 20px 14px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:end}
+.lbl{font-size:14px;opacity:.92}
+.big{font-size:clamp(36px,10.5vw,56px);font-weight:700;line-height:1.05;margin:2px 0 0;white-space:nowrap}
+.big.s{font-size:clamp(26px,7.5vw,38px)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid rgba(0,0,0,.18);padding-top:12px;margin-top:14px}
+.trio b{display:block;font-size:17px;white-space:nowrap}.trio span{font-size:13px;opacity:.92;line-height:1.3;display:block}
+.cap0{background:none;border:0;color:#fff;font:13px Inter,sans-serif;opacity:.92;padding:8px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.acts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin:14px 0 6px}
+.btn{min-height:54px;border-radius:16px;font-size:16px;font-weight:700;cursor:pointer;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:0 10px}
+.btn.v{background:var(--ink);color:var(--bg)}.btn.ok{background:#fff;border-color:#fff;color:#000}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+form{background:var(--mist);border-radius:18px;padding:16px;margin:8px 0 4px;display:grid;gap:12px}
+form h2{margin:0;font-size:19px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select{font:16px Inter,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fbtn{display:flex;gap:10px}.fbtn .btn{flex:1;min-height:50px}
+.hint{font-size:14px;color:var(--mut);margin:0}.hint b{color:var(--gt)}.hint b.neg{color:var(--red)}
+.err{color:var(--red);font-size:14px}
+section.sec{margin-top:26px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sh h2{margin:0;font-size:22px}.sh p{margin:0;font-size:14px;color:var(--mut)}.sh p b{color:var(--ink)}
+.search{margin-bottom:10px}
+.cards{display:grid;gap:10px}
+.card{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card)}
+.top{display:flex;gap:12px;align-items:flex-start}
+.bat{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif;background:var(--soft)}
+.bat.hi{background:var(--mist);color:var(--gt)}.bat.lo{background:#2a200c;color:#f5b65a}
+.info{flex:1}.info b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere;line-height:1.3}.info span{font-size:13px;color:var(--mut);display:block}
+.cost{text-align:right;white-space:nowrap}.cost b{display:block;font:700 19px "Space Grotesk",sans-serif}.cost span{font-size:12px;color:var(--mut)}
+.cost .gan{font-size:13px;font-weight:600;color:var(--gt)}.cost .gan.neg{color:var(--red)}
+.cbtn{display:flex;gap:8px;margin-top:12px}
+.cbtn .btn{flex:1;min-height:46px;font-size:15px}
+.ico{width:46px;height:46px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--mut);font-size:17px;cursor:pointer}
+.ico.sure{width:auto;padding:0 12px;font:600 13px Inter,sans-serif;color:#fff;background:var(--red);border-color:var(--red)}
+.sell{margin:12px 0 0;padding:12px}
+.res{background:var(--soft);border-radius:18px;padding:14px 16px}
+.seg{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-top:14px}
+.grid b{display:block;font:700 22px "Space Grotesk",sans-serif;white-space:nowrap}.grid span{font-size:13px;color:var(--mut)}
+.grid .up b{color:var(--gt)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.txt{flex:1}.txt b{display:block;font-weight:600;overflow-wrap:anywhere}.txt span{font-size:13px;color:var(--mut)}
+.amt{white-space:nowrap;font-weight:600;color:var(--red)}
+.empty{color:var(--mut);padding:20px 12px;text-align:center;border:1.5px dashed var(--line);border-radius:18px}
+.more{width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.money{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mcard{text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card)}.mcard span{font-size:14px;color:var(--mut)}.mcard b{display:block;font:700 clamp(22px,6.5vw,30px) "Space Grotesk",sans-serif;white-space:nowrap}
+.dl{margin-top:8px}.dl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:14px}
+.amt.pos{color:var(--gt)}
+.info .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);border-radius:8px;padding:1px 8px;margin:2px 0}
+.flash{border-color:var(--g);box-shadow:0 0 0 3px #3a3a3e}
+.note{font-size:13px;color:var(--mut);margin-top:22px;text-align:center}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font:700 13px "Space Grotesk",sans-serif;color:var(--gt);letter-spacing:.08em;text-transform:uppercase}
+.out{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;flex:none}
+.who{display:inline-block;font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px;background:var(--soft);margin-top:4px}
+body.locked .wrap{display:none}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.gate[hidden]{display:none}
+.gbox{width:100%;max-width:380px;display:grid;gap:14px}
+.gbox h1{font-size:34px;line-height:1.1}
+.gbox .pin{font:700 28px "Space Grotesk",sans-serif;letter-spacing:.5em;text-align:center}
+.gbox .btn{width:100%}
+.or{text-align:center;margin:10px 0 0;color:var(--mut);font-size:14px}
+body.ro .acts,body.ro #bdin{display:none}
+body.ro .mcard{cursor:default}
+body.ro .adm{display:none!important}
+.acts3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}
+.acts3 .btn{min-height:48px;font-size:14px;border-width:1.5px;padding:0 6px}
+.meta{display:block;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);margin:8px 0 6px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.meta .mt{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}.meta .mt b{color:var(--ink);font:700 18px "Space Grotesk",sans-serif}
+.bar{height:10px;border-radius:99px;background:var(--soft);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.card.old{border-color:var(--red)}.card.warm{border-color:#f5b65a}
+.info .age{font-size:13px;font-weight:600;margin-top:2px}.info .age.r{color:var(--red)}.info .age.o{color:#f5b65a}
+.info .obj{font-size:13px;color:var(--mut);margin-top:2px}.info .obj b{display:inline;font-size:13px;color:var(--ink)}
+.bell{display:inline-block!important;font-size:12px!important;font-weight:600;background:#fff;color:#000!important;border-radius:8px;padding:1px 8px;margin:4px 0 0}
+.calc{background:var(--soft);border-radius:14px;padding:12px;font-size:15px}.calc b{font-family:"Space Grotesk",sans-serif}.calc b.neg{color:var(--red)}
+.wa{color:var(--ink);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
+.mini{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+@media(max-width:380px){.btn{font-size:14px}.trio b{font-size:15px}.cost b{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){form{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(-6px)}}}
+</style></head><body><script id="data" type="application/json">{"cap0": 0, "g0": {"L1": 0, "L2": 0}, "lotes": [{"id": "L1", "n": "Lote 1", "cap": 3000}, {"id": "L2", "n": "Lote 2", "cap": 3000}], "phones": [], "gastos": [], "dinero": [], "log": [], "int": [], "meta": 0}</script><script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('es-VE',{minimumFractionDigits:0,maximumFractionDigits:2});
+const SRC=document.currentScript.textContent, CSS=document.querySelector('style').textContent;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmtD=d=>{const p=(d||'').split('-');return p.length===3?(+p[2])+' '+MES[+p[1]-1]+' '+p[0].slice(2):''};
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:NaN};
+const days=(a,b)=>Math.max(0,Math.round((new Date(b)-new Date(a))/864e5));
+let state;try{state=JSON.parse($('#data').textContent)}catch(e){state={}}
+function norm(s){s=s&&typeof s==='object'?s:{};
+  const o={cap0:0,g0:typeof s.g0==='object'&&s.g0?s.g0:{L1:+s.g0||0},lotes:Array.isArray(s.lotes)&&s.lotes.length?s.lotes:[{id:'L1',n:'Lote 1'}],phones:Array.isArray(s.phones)?s.phones:[],gastos:Array.isArray(s.gastos)?s.gastos:[],dinero:Array.isArray(s.dinero)?s.dinero:[],log:Array.isArray(s.log)?s.log:[],int:Array.isArray(s.int)?s.int:[],meta:+s.meta||0};
+  if(+s.cap0>0)o.dinero.push({id:Date.now(),cta:'ef',m:+s.cap0,n:'Capital en efectivo',d:today()});
+  if(Array.isArray(s.items))for(const i of s.items){
+    if(i.t==='v')o.phones.push({id:i.id,n:i.n||'iPhone',bat:null,c:i.c==null?i.p:i.c,dc:i.d,p:i.p,dv:i.d});
+    else o.gastos.push({id:i.id,n:i.n,p:i.p,d:i.d});}
+  return o}
+state=norm(state);
+let justSold=null, period='mes', q='', pendingDel=null, selling=null, art=null, readOnly=false, form=null, showAllSold=false, showAllLog=false;
+const logA=t=>{state.log.unshift({t:Date.now(),a:String(t).slice(0,160)});if(state.log.length>500)state.log.length=500};
+const fmtT=t=>{try{return new Date(t).toLocaleString('es-VE',{day:'numeric',month:'short',year:'2-digit',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+const lt=x=>state.lotes.length>1?' · '+lname((x&&x.lote)||'L1'):'';
+
+document.body.insertAdjacentHTML('beforeend',`<div class="wrap">
+<header class="hd"><div><div class="brand">Modo iPhone</div><h1>Mis ventas</h1><span class="who" id="who"></span></div><button class="out" id="out">Salir</button></header><div class="seg" id="lsel" style="margin-bottom:12px"></div>
+<section class="band" aria-live="polite">
+<div class="two"><div><div class="lbl">Capital</div><div class="big" id="cap">$0</div></div><div><div class="lbl">Ganancia</div><div class="big s" id="gr">$0</div><div class="lbl" id="g0n" style="font-size:12px"></div></div></div>
+<div class="trio"><div><b id="inv">$0</b><span id="ninv">en equipos</span></div><div><b id="caja">$0</b><span>en efectivo y USDT</span></div><div><b id="tot">$0</b><span>todo lo que tengo</span></div></div></section>
+<section class="sec"><div class="sh"><h2>Mi dinero</h2><p id="pdin"></p></div>
+<div class="money"><button class="mcard" data-aj="ef"><span>Efectivo ✎</span><b id="bef">$0</b></button><button class="mcard" data-aj="usdt"><span>USDT ✎</span><b id="bus">$0</b></button></div>
+<button class="btn" id="bdin" style="width:100%;margin-top:10px">Entró o salió dinero</button>
+<details class="dl"><summary>Ver movimientos de dinero</summary><ul id="dlist"></ul></details></section>
+<div class="acts"><button class="btn v" id="bcomp">+ Compré un iPhone</button><button class="btn" id="bgas">− Anotar gasto</button></div>
+<div class="adm"><div class="acts3"><button class="btn" id="bint">👤 Interesado</button><button class="btn" id="bret">💸 Retiré</button></div><button class="meta" id="meta"></button></div>
+<div id="fz"></div>
+<section class="sec"><div class="sh"><h2 id="hinv">Inventario</h2><p id="pinv"></p><button class="mini adm" id="cplist">📋 Copiar lista</button></div><div id="sbox"></div><div class="cards" id="stock"></div></section>
+<section class="sec"><div class="sh"><h2 id="hvend">Vendidos</h2><p id="pvend"></p></div><div class="cards" id="vend"></div></section>
+<section class="sec adm"><div class="sh"><h2 id="hint2">Interesados</h2><button class="mini" id="bint2">+ Anotar</button></div><ul id="ilist"></ul></section>
+<section class="sec"><div class="sh"><h2>Resultados</h2></div><div class="res"><div class="seg" id="per"><button data-p="mes">Este mes</button><button data-p="todo">Todo</button></div>
+<div class="grid"><div><b id="rv">$0</b><span>ventas</span></div><div><b id="rn">0</b><span>iPhones vendidos</span></div><div class="up"><b id="rgv">$0</b><span>ganancia de ventas</span></div><div><b id="rgs">$0</b><span>gastos</span></div><div class="up"><b id="rg">$0</b><span>ganancia real</span></div><div><b id="rp">$0</b><span>ganancia promedio por iPhone</span></div></div></div></section>
+<section class="sec"><div class="sh"><h2>Gastos</h2><p id="pgas"></p></div><ul id="gas"></ul></section>
+<section class="sec adm"><div class="sh"><h2>Mis retiros</h2><p id="pret"></p></div><ul id="rlist"></ul></section>
+<section class="sec"><div class="sh"><h2>Historial de cambios</h2><p id="plog"></p></div><ul id="log"></ul><div id="logmore"></div></section>
+<p class="note" id="note">Todo se guarda solo.</p></div>`);
+
+document.body.insertAdjacentHTML('beforeend',`<div class="gate" id="gate" hidden><div class="gbox"><div><div class="brand">Modo iPhone</div><h1>Mis ventas</h1></div>
+<form id="gf" novalidate><h2>Entrar como admin</h2><label>Código<input id="gc" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><div class="err" id="ge"></div><button class="btn v">Entrar</button></form>
+<p class="or">¿Solo quieres ver cómo va el dinero?</p><button class="btn" id="gu">Entrar como usuario</button><p class="hint" style="text-align:center">Como usuario ves todo, pero no puedes cambiar nada.</p></div></div>`);
+const CTA={ef:'Efectivo',usdt:'USDT'};
+let lote='todo';
+const lname=id=>(state.lotes.find(l=>l.id===id)||{n:''}).n;
+function view(){const f=x=>lote==='todo'||(x.lote||'L1')===lote;
+  return{phones:state.phones.filter(f),gastos:state.gastos.filter(f),dinero:state.dinero.filter(f),
+    g0:lote==='todo'?Object.values(state.g0).reduce((a,b)=>a+(+b||0),0):(+state.g0[lote]||0)}}
+function calc(){
+  const V=view();
+  const ym=today().slice(0,7), inP=d=>period==='todo'||(d||'').startsWith(ym);
+  const bal={ef:0,usdt:0};const add=(c,v)=>{if(c in bal)bal[c]+=v};
+  for(const x of V.dinero)add(x.cta,x.m);
+  let inv=0,ninv=0,gv=0,tv=0,ntv=0,rv=0,rn=0,rgv=0,rgs=0,gsum=0;
+  for(const ph of V.phones){add(ph.pc,-ph.c);
+    if(ph.p==null){inv+=ph.c;ninv++}else{if(ph.pv==='mix'){add('ef',+ph.pe||0);add('usdt',ph.p-(+ph.pe||0))}else add(ph.pv,ph.p);gv+=ph.p-ph.c;tv+=ph.p;ntv++;if(inP(ph.dv)){rv+=ph.p;rn++;rgv+=ph.p-ph.c}}}
+  for(const g of V.gastos){add(g.cta,-g.p);gsum+=g.p;if(inP(g.d))rgs+=g.p}
+  const ym2=today().slice(0,7);let mg=0,ret=0,mret=0;
+  for(const ph of V.phones)if(ph.p!=null&&(ph.dv||'').startsWith(ym2))mg+=ph.p-ph.c;
+  for(const g of V.gastos)if((g.d||'').startsWith(ym2))mg-=g.p;
+  for(const x of V.dinero)if(x.ret){ret-=x.m;if((x.d||'').startsWith(ym2))mret-=x.m}
+  const din=bal.ef+bal.usdt, todo=inv+din, gt=V.g0+gv-gsum-ret;
+  return{bal,din,todo,inv,ninv,gt,cap:todo-gt,tv,ntv,rv,rn,rgv,rgs,gsum,mg,ret,mret}}
+const det=p=>[p.cap,p.col,p.imei?'IMEI '+p.imei:''].filter(Boolean).join(' · ');
+const batCls=b=>b==null?'':b>=85?'hi':b<80?'lo':'';
+
+function render(){
+  const V=view();
+  $('#lsel').innerHTML=[{id:'todo',n:'Todo'},...state.lotes].map(l=>`<button data-l="${esc(l.id)}" aria-pressed="${l.id===lote}">${esc(l.n)}</button>`).join('');
+  const r=calc();
+  $('#cap').textContent=money(r.cap);$('#gr').textContent=money(r.gt);
+  $('#caja').textContent=money(r.din);$('#inv').textContent=money(r.inv);$('#ninv').textContent=r.ninv===1?'en 1 equipo':'en '+r.ninv+' equipos';
+  $('#tot').textContent=money(r.todo);$('#g0n').textContent=[V.g0?'incluye '+money(V.g0)+' de antes':'',r.ret?'ya retiraste '+money(r.ret):''].filter(Boolean).join(' · ');
+  $('#bef').textContent=money(r.bal.ef);$('#bus').textContent=money(r.bal.usdt).replace('$','')+' USDT';$('#pdin').innerHTML='Total: <b>'+esc(money(r.din))+'</b>';
+  const mv=[];for(const x of V.dinero)mv.push({k:'d'+x.id,d:x.d,t:x.n||(x.m<0?'Salida':'Entrada'),c:x.cta,v:x.m,del:true});
+  for(const p of V.phones){if(p.pc)mv.push({k:'',d:p.dc,t:'Compra: '+p.n,c:p.pc,v:-p.c});if(p.p!=null&&p.pv==='mix'){mv.push({k:'',d:p.dv,t:'Venta: '+p.n,c:'ef',v:+p.pe||0});mv.push({k:'',d:p.dv,t:'Venta: '+p.n,c:'usdt',v:p.p-(+p.pe||0)})}else if(p.p!=null&&p.pv)mv.push({k:'',d:p.dv,t:'Venta: '+p.n,c:p.pv,v:p.p})}
+  for(const g of V.gastos)if(g.cta)mv.push({k:'',d:g.d,t:'Gasto: '+(g.n||''),c:g.cta,v:-g.p});
+  mv.sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  $('#dlist').innerHTML=mv.map(x=>`<li><div class="txt"><b>${esc(x.t)}</b><span>${esc(CTA[x.c]||'')} · ${esc(fmtD(x.d))}</span></div><div class="amt${x.v>=0?' pos':''}">${x.v>=0?'+':'−'}${esc(money(Math.abs(x.v)))}</div>${x.k&&!readOnly?`<button class="ico${pendingDel===x.k?' sure':''}" data-del="${x.k}" aria-label="Borrar">${pendingDel===x.k?'¿Borrar?':'✕'}</button>`:''}</li>`).join('')||'<li class="empty" style="display:block">Sin movimientos.</li>';
+  // inventario
+  const stock=V.phones.filter(p=>p.p==null).sort((a,b)=>a.c-b.c||a.n.localeCompare(b.n)||a.id-b.id);
+  $('#hinv').textContent='Inventario ('+stock.length+')';$('#pinv').title='Ordenado por precio';
+  const wo=stock.filter(p=>p.obj!=null),ge=wo.reduce((s,p)=>s+p.obj-p.c,0);
+  $('#pinv').innerHTML=stock.length?'Invertido: <b>'+esc(money(r.inv))+'</b>'+(!readOnly&&wo.length?' · ganancia esperada: <b>'+esc(money(ge))+'</b>'+(wo.length<stock.length?' ('+wo.length+' con precio)':''):''):'';
+  if(stock.length>5&&!$('#q'))$('#sbox').innerHTML='<input class="search" id="q" type="search" placeholder="Buscar modelo, color, IMEI..." aria-label="Buscar en inventario">';
+  if(stock.length<=5){$('#sbox').innerHTML='';q=''}
+  const ql=q.toLowerCase(), shown=stock.filter(p=>!ql||[p.n,p.cap,p.col,p.imei].join(' ').toLowerCase().includes(ql));
+  $('#stock').innerHTML=shown.map(p=>{const s=selling===p.id,k='p'+p.id;
+    return `<div class="card${readOnly?'':ageCls(p)}"><div class="top"><div class="bat ${batCls(p.bat)}">${p.bat!=null?esc(p.bat)+'%':'—'}</div>
+<div class="info"><b>${esc(p.n)}</b>${lote==='todo'?`<span class="tag">${esc(lname(p.lote||'L1'))}</span>`:''}${det(p)?`<span>${esc(det(p))}</span>`:''}<span>Comprado ${esc(fmtD(p.dc))} · ${(n=>n===0?'hoy':n===1?'hace 1 día':'hace '+n+' días')(days(p.dc,today()))}</span>${readOnly?'':stockX(p)}</div>
+<div class="cost"><b>${esc(money(p.c))}</b><span>me costó</span></div></div>
+${s?`<form class="sell" data-sellform="${p.id}" novalidate><div class="row2"><label>Lo vendí en ($)<input id="sp" type="number" inputmode="decimal" min="0" step="0.01" value="${p.obj!=null?esc(p.obj):''}"></label><label>Fecha<input id="sd" type="date" value="${today()}"></label></div>
+<div class="row2"><label>Me pagaron en<select id="sa"><option value="ef">Efectivo</option><option value="usdt">USDT</option><option value="mix">Mixto</option></select></label><label>Cliente (opcional)<input id="sc" autocomplete="off" placeholder="Nombre"></label></div><label id="smix" hidden>¿Cuánto te dieron en efectivo? ($)<input id="spe" type="number" inputmode="decimal" min="0" step="0.01"></label><p class="hint" id="smh"></p><p class="hint" id="sg">Escribe el precio y te digo cuánto ganas.</p><div class="err" id="se"></div>
+<div class="fbtn"><button type="button" class="btn" data-cancel>Cancelar</button><button class="btn ok">Confirmar venta</button></div></form>`
+:readOnly?'':`<div class="cbtn"><button class="btn ok" data-sell="${p.id}">Vendido</button><button class="ico" data-wa="${p.id}" aria-label="Copiar para WhatsApp">📋</button><button class="ico" data-edit="${p.id}" aria-label="Editar">✎</button><button class="ico${pendingDel===k?' sure':''}" data-del="${k}" aria-label="Borrar">${pendingDel===k?'¿Borrar?':'✕'}</button></div>`}</div>`}).join('')
+  ||`<div class="empty">${stock.length?'Nada coincide con tu búsqueda.':'No tienes iPhones en stock. Toca “+ Compré un iPhone” para anotar uno.'}</div>`;
+  // vendidos
+  const vend=V.phones.filter(p=>p.p!=null).sort((a,b)=>(b.dv||'').localeCompare(a.dv||'')||b.id-a.id);
+  $('#hvend').textContent='Vendidos ('+vend.length+')';
+  $('#pvend').innerHTML=vend.length?'Ganancia: <b>'+esc(money(vend.reduce((s,p)=>s+p.p-p.c,0)))+'</b>':'';
+  const vs=showAllSold?vend:vend.slice(0,10);
+  $('#vend').innerHTML=vs.map(p=>{const g=p.p-p.c,k='u'+p.id;return `<div class="card${justSold===p.id?' flash':''}" data-sold="${p.id}"><div class="top"><div class="bat hi">✓</div>
+<div class="info"><b>${esc(p.n)}</b>${lote==='todo'?`<span class="tag">${esc(lname(p.lote||'L1'))}</span>`:''}${det(p)?`<span>${esc(det(p))}</span>`:''}<span>Vendido ${esc(fmtD(p.dv))}${p.cli?' a '+esc(p.cli):''} · costó ${esc(money(p.c))}</span></div>
+<div class="cost"><b>${esc(money(p.p))}</b><span class="gan${g<0?' neg':''}">${g<0?'perdí ':'gané '}${esc(money(Math.abs(g)))}</span></div></div>
+${readOnly?'':`<div class="cbtn"><button class="btn${pendingDel===k?' ok':''}" data-del="${k}">${pendingDel===k?'¿Seguro? Vuelve al inventario':'↶ Deshacer venta'}</button></div>`}</div>`}).join('')
+  +(vend.length>10?`<button class="more" id="more">${showAllSold?'Ver menos':'Ver los '+vend.length+' vendidos'}</button>`:'')
+  ||'<div class="empty">Aún no has vendido. Cuando vendas uno, toca “Vendido” en su ficha del inventario.</div>';
+  // resultados
+  for(const b of document.querySelectorAll('#per button'))b.setAttribute('aria-pressed',b.dataset.p===period);
+  $('#rv').textContent=money(r.rv);$('#rn').textContent=r.rn;$('#rgv').textContent=money(r.rgv);$('#rgs').textContent=money(r.rgs);
+  $('#rg').textContent=money(r.rgv-r.rgs+(period==='todo'?V.g0:0));$('#rp').textContent=r.rn?money(Math.round(r.rgv/r.rn*100)/100):'—';
+  // gastos
+  const gs=[...V.gastos].sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.id-a.id);
+  $('#pgas').innerHTML=gs.length?'Total: <b>'+esc(money(r.gsum))+'</b>':'';
+  $('#gas').innerHTML=gs.map(g=>{const k='g'+g.id;return `<li><div class="txt"><b>${esc(g.n||'Gasto')}</b><span>${esc(fmtD(g.d))}</span></div><div class="amt">−${esc(money(g.p))}</div>${readOnly?'':`<button class="ico${pendingDel===k?' sure':''}" data-del="${k}" aria-label="Borrar">${pendingDel===k?'¿Borrar?':'✕'}</button>`}</li>`}).join('')
+  ||'<li class="empty" style="display:block">Sin gastos anotados.</li>';
+  for(const b of document.querySelectorAll('.acts button,#bdin'))b.disabled=readOnly;
+  // meta del mes
+  $('#meta').innerHTML=state.meta?`<div class="mt"><span>🎯 Meta del mes ✎</span><span><b>${esc(money(r.mg))}</b> de ${esc(money(state.meta))}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,r.mg/state.meta*100)).toFixed(1)}%"></i></div><div class="mt" style="margin-top:6px"><span>${r.mg>=state.meta?'🎉 ¡Meta cumplida!':'Te faltan '+esc(money(state.meta-r.mg))}</span><span>${Math.max(0,Math.round(r.mg/state.meta*100))}%</span></div>`:'<div class="mt"><span>🎯 Ponte una meta de ganancia para este mes</span><b>+</b></div>';
+  // interesados
+  const ints=[...state.int].sort((a,b)=>b.id-a.id);
+  $('#hint2').textContent='Interesados ('+ints.length+')';
+  $('#ilist').innerHTML=ints.map(i=>{const k='i'+i.id,ms=state.phones.filter(p=>p.p==null&&fits(i,p)),tel=(i.tel||'').replace(/\D/g,''),wa=tel?(tel.startsWith('0')?'58'+tel.slice(1):tel):'';
+    return `<li><div class="txt"><b>${esc(i.n)}</b><span>Busca ${esc(i.m)}${i.max!=null?' · hasta '+esc(money(i.max)):''}${i.tel?' · '+esc(i.tel):''}</span>${ms.length?`<span class="bell">🔔 Tienes ${ms.length} en stock</span> `:''}${wa?`<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">Escribirle por WhatsApp</a>`:''}</div><button class="ico${pendingDel===k?' sure':''}" data-del="${k}" aria-label="Borrar">${pendingDel===k?'¿Borrar?':'✕'}</button></li>`}).join('')||'<li class="empty" style="display:block">Anota aquí a quien te pida un modelo que no tienes. Cuando entre, te aviso.</li>';
+  // retiros
+  const rs=V.dinero.filter(x=>x.ret).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.id-a.id);
+  $('#pret').innerHTML=rs.length?'Este mes: <b>'+esc(money(r.mret))+'</b> · total: <b>'+esc(money(r.ret))+'</b>':'';
+  $('#rlist').innerHTML=rs.map(x=>`<li><div class="txt"><b>${esc(x.n||'Retiro')}</b><span>${esc(CTA[x.cta]||'')} · ${esc(fmtD(x.d))}</span></div><div class="amt">−${esc(money(-x.m))}</div></li>`).join('')||'<li class="empty" style="display:block">Toca “💸 Retiré” cuando saques dinero para ti.</li>';
+  // historial
+  const lg=state.log, ls=showAllLog?lg:lg.slice(0,15);
+  $('#plog').textContent=lg.length?lg.length+(lg.length===1?' cambio':' cambios'):'';
+  $('#log').innerHTML=ls.map(x=>`<li><div class="txt"><b>${esc(x.a)}</b><span>${esc(fmtT(x.t))}</span></div></li>`).join('')||'<li class="empty" style="display:block">Desde ahora, aquí queda anotado cada cambio con su fecha y hora.</li>';
+  $('#logmore').innerHTML=lg.length>15?`<button class="more" id="morelog">${showAllLog?'Ver menos':'Ver los '+lg.length+' cambios'}</button>`:'';
+  document.body.classList.toggle('ro',readOnly);
+}
+
+const ctaSel=(id,lbl,none)=>`<label>${lbl}<select id="${id}"><option value="ef">Efectivo</option><option value="usdt">USDT</option>${none?'<option value="">No descontar (ya lo tenía)</option>':''}</select></label>`;
+const loteSel=(cur)=>state.lotes.length>1?`<label>Lote<select id="fl">${state.lotes.map(l=>`<option value="${esc(l.id)}"${l.id===cur?' selected':''}>${esc(l.n)}</option>`).join('')}</select></label>`:'';
+const defL=()=>lote==='todo'?state.lotes[0].id:lote;
+function balOf(l,c){let b=0;const f=x=>(x.lote||'L1')===l;
+  for(const x of state.dinero)if(f(x)&&x.cta===c)b+=x.m;
+  for(const p of state.phones)if(f(p)){if(p.pc===c)b-=p.c;if(p.p!=null){if(p.pv==='mix')b+=c==='ef'?(+p.pe||0):p.p-(+p.pe||0);else if(p.pv===c)b+=p.p}}
+  for(const g of state.gastos)if(f(g)&&g.cta===c)b-=g.p;return b}
+function openForm(kind,id,pre){
+  form={kind,id};const ph=id!=null?state.phones.find(p=>p.id===id):null;let h='';
+  if(kind==='compra')h=`<h2>${ph?'Editar iPhone':'Compré un iPhone'}</h2><label>Modelo<input id="fn" autocomplete="off" placeholder="iPhone 13" value="${ph?esc(ph.n):pre?esc(pre.n):''}"></label>
+<div class="row2"><label>Capacidad<input id="fcap" autocomplete="off" placeholder="128GB" value="${ph&&ph.cap?esc(ph.cap):''}"></label><label>Color<input id="fcol" autocomplete="off" placeholder="Azul" value="${ph&&ph.col?esc(ph.col):''}"></label></div>
+<div class="row2"><label>Me costó ($)<input id="fc" type="number" inputmode="decimal" min="0" step="0.01" value="${ph?esc(ph.c):pre&&pre.c!=null?esc(pre.c):''}"></label><label>Batería (%)<input id="fb" type="number" inputmode="numeric" min="1" max="100" placeholder="opcional" value="${ph&&ph.bat!=null?esc(ph.bat):''}"></label></div>
+<label>Lo quiero vender en ($)<input id="fo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="opcional" value="${ph&&ph.obj!=null?esc(ph.obj):pre&&pre.obj!=null?esc(pre.obj):''}"></label><p class="hint" id="foh"></p>
+<div class="row2"><label>IMEI (opcional)<input id="fi" inputmode="numeric" autocomplete="off" value="${ph&&ph.imei?esc(ph.imei):''}"></label><label>Fecha de compra<input id="fd" type="date" value="${ph?esc(ph.dc):today()}"></label></div><div class="row2">${loteSel(ph?(ph.lote||'L1'):defL())}${ph?'':ctaSel('fa','Lo pagué con',true)}</div>`;
+  else if(kind==='gasto')h=`<h2>Anotar gasto</h2><label>¿En qué?<input id="fn" autocomplete="off" placeholder="Envío, forros, publicidad..."></label><div class="row2"><label>Monto ($)<input id="fp" type="number" inputmode="decimal" min="0" step="0.01"></label><label>Fecha<input id="fd" type="date" value="${today()}"></label></div><div class="row2">${loteSel(defL())}${ctaSel('fa','Lo pagué con')}</div>`;
+  else if(kind==='aj'){const L=defL();h=`<h2>¿Cuánto tienes en ${id==='ef'?'efectivo':'USDT'}?</h2><p class="hint">Escribe lo que tienes de verdad ahora. La app anota la diferencia como un ajuste.</p>
+<div class="row2">${loteSel(L)}<label>Monto<input id="fp" type="number" inputmode="decimal" step="0.01" value="${balOf(L,id)}"></label></div>`}
+  else if(kind==='din')h=`<h2>Entró o salió dinero</h2><div class="seg" id="fdir"><button type="button" data-dir="1" aria-pressed="true">Entró</button><button type="button" data-dir="-1" aria-pressed="false">Salió</button></div>
+<div class="row2">${ctaSel('fa','¿Dónde?')}<label>Monto<input id="fp" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+<div class="row2"><label>Nota (opcional)<input id="fn" autocomplete="off" placeholder="Cambio, retiro, aporte..."></label><label>Fecha<input id="fd" type="date" value="${today()}"></label></div>${loteSel(defL())}`;
+  else if(kind==='calc')h=`<h2>¿Me conviene comprarlo?</h2><label>Modelo<input id="fn" list="mods" autocomplete="off" placeholder="iPhone 13 Pro Max"></label>${modsDL()}<label>Me lo dejan en ($)<input id="fc" type="number" inputmode="decimal" min="0" step="0.01"></label><div class="calc" id="cout">Escribe el modelo y el precio.</div>`;
+  else if(kind==='int')h=`<h2>Anotar interesado</h2><div class="row2"><label>Nombre<input id="fn" autocomplete="off"></label><label>Teléfono<input id="ft" type="tel" inputmode="tel" autocomplete="off" placeholder="0414..."></label></div><div class="row2"><label>Busca<input id="fm" list="mods" autocomplete="off" placeholder="iPhone 13 Pro Max"></label><label>Hasta ($)<input id="fp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="opcional"></label></div>${modsDL()}`;
+  else if(kind==='ret')h=`<h2>Retiré para mí</h2><p class="hint">Lo que sacas del negocio para ti. Se descuenta de la ganancia, no del capital.</p><div class="row2">${ctaSel('fa','¿De dónde?')}<label>Monto<input id="fp" type="number" inputmode="decimal" min="0" step="0.01"></label></div><div class="row2"><label>Nota (opcional)<input id="fn" autocomplete="off" placeholder="Pago de la semana"></label><label>Fecha<input id="fd" type="date" value="${today()}"></label></div>${loteSel(defL())}`;
+  else if(kind==='meta')h=`<h2>Meta de ganancia del mes</h2><label>Quiero ganar este mes ($)<input id="fp" type="number" inputmode="decimal" min="0" step="1" value="${state.meta||''}"></label>`;
+  else h=`<h2>Efectivo extra en el capital</h2><p class="hint">Dinero del negocio que tienes guardado para comprar más iPhones. No hace falta: cada iPhone que compras ya suma su costo al capital solo.</p><label>Monto ($)<input id="fp" type="number" inputmode="decimal" min="0" step="0.01" value="${state.cap0||''}"></label>`;
+  h+=`<div class="err" id="fe"></div><div class="fbtn"><button type="button" class="btn" id="fx">Cancelar</button><button class="btn v">${kind==='calc'?'Lo compré':'Guardar'}</button></div>`;
+  $('#fz').innerHTML=`<form id="f" novalidate>${h}</form>`;
+  $('#f input').focus();$('#fz').scrollIntoView({block:'nearest',behavior:'smooth'});objHint();calcOut();
+}
+$('#fz').addEventListener('click',e=>{if(e.target.id==='fx'){$('#fz').innerHTML='';form=null}
+  const dr=e.target.closest('[data-dir]');if(dr)for(const b of document.querySelectorAll('#fdir button'))b.setAttribute('aria-pressed',b===dr);});
+$('#fz').addEventListener('submit',e=>{e.preventDefault();const err=t=>{$('#fe').textContent=t};
+  const k=form.kind,d=$('#fd')?$('#fd').value:'';
+  if($('#fd')&&!/^\d{4}-\d{2}-\d{2}$/.test(d))return err('Elige la fecha.');
+  if(k==='compra'){const n=$('#fn').value.trim().slice(0,60),c=num($('#fc').value),bR=$('#fb').value.trim(),b=bR===''?null:Math.round(num(bR));
+    if(!n)return err('Escribe el modelo.');if(!(c>=0))return err('Escribe cuánto te costó.');if(b!==null&&!(b>=1&&b<=100))return err('La batería va de 1 a 100.');
+    const f={lote:($('#fl')?$('#fl').value:defL()),n,cap:$('#fcap').value.trim().slice(0,20),col:$('#fcol').value.trim().slice(0,30),imei:$('#fi').value.trim().slice(0,20),bat:b,c,dc:d,obj:(v=>v===''||!(num(v)>=0)?null:num(v))($('#fo').value.trim())};
+    const ph=form.id!=null&&state.phones.find(p=>p.id===form.id);if(ph){const old=ph.c;Object.assign(ph,f);logA('Editó '+n+(old!==c?' (costo '+money(old)+' → '+money(c)+')':'')+lt(f))}else{const pc=$('#fa').value||null;state.phones.push({id:Date.now(),...f,pc,p:null,dv:null});logA('Compró '+n+' por '+money(c)+(pc?' ('+CTA[pc]+')':'')+lt(f))}}
+  else if(k==='gasto'){const n=$('#fn').value.trim().slice(0,80),v=num($('#fp').value);if(!(v>0))return err('Escribe el monto.');const gx={id:Date.now(),n,p:v,d,cta:$('#fa').value,lote:($('#fl')?$('#fl').value:defL())};state.gastos.push(gx);logA('Anotó gasto: '+(n||'Gasto')+' '+money(v)+' ('+CTA[gx.cta]+')'+lt(gx));}
+  else if(k==='aj'){const v=num($('#fp').value),L=$('#fl')?$('#fl').value:defL();if(!isFinite(v))return err('Escribe el monto.');
+    const dif=Math.round((v-balOf(L,form.id))*100)/100;if(dif){state.dinero.push({id:Date.now(),cta:form.id,m:dif,n:'Ajuste de saldo',d:today(),lote:L});logA('Ajustó '+CTA[form.id]+': '+(dif>0?'+':'−')+money(Math.abs(dif))+lt({lote:L}))}}
+  else if(k==='din'){const v=num($('#fp').value);if(!(v>0))return err('Escribe el monto.');const dir=+document.querySelector('#fdir [aria-pressed=true]').dataset.dir;
+    const dx={id:Date.now(),cta:$('#fa').value,m:dir*v,n:$('#fn').value.trim().slice(0,60),d,lote:($('#fl')?$('#fl').value:defL())};state.dinero.push(dx);logA((dir>0?'Entró ':'Salió ')+money(v)+' en '+CTA[dx.cta]+(dx.n?' ('+dx.n+')':'')+lt(dx));}
+  else if(k==='calc'){const n=$('#fn').value.trim().slice(0,60),c=num($('#fc').value);if(!n)return err('Escribe el modelo.');const st=modelStats(n);return openForm('compra',null,{n,c:isFinite(c)?c:null,obj:st.n?Math.round(st.avg):null})}
+  else if(k==='int'){const n=$('#fn').value.trim().slice(0,60),m=$('#fm').value.trim().slice(0,60),pR=$('#fp').value.trim(),mx=pR===''?null:num(pR);if(!n)return err('Escribe el nombre.');if(!m)return err('Escribe qué modelo busca.');if(mx!==null&&!(mx>=0))return err('Revisa el monto.');state.int.push({id:Date.now(),n,tel:$('#ft').value.trim().slice(0,25),m,max:mx,d:today()});logA('Anotó interesado: '+n+' busca '+m+(mx!=null?' hasta '+money(mx):''))}
+  else if(k==='ret'){const v=num($('#fp').value);if(!(v>0))return err('Escribe el monto.');const nt=$('#fn').value.trim().slice(0,60),rx={id:Date.now(),cta:$('#fa').value,m:-v,n:'Retiro'+(nt?': '+nt:''),d,lote:($('#fl')?$('#fl').value:defL()),ret:true};state.dinero.push(rx);logA('Retiro del admin: '+money(v)+' ('+CTA[rx.cta]+')'+lt(rx))}
+  else if(k==='meta'){const v=$('#fp').value.trim()===''?0:num($('#fp').value);if(!(v>=0))return err('Revisa el monto.');state.meta=v;logA('Puso la meta del mes en '+money(v))}
+  else{const v=$('#fp').value.trim()===''?0:num($('#fp').value);if(!(v>=0))return err('Revisa el monto.');state.cap0=v;}
+  $('#fz').innerHTML='';form=null;pendingDel=null;render();save();
+});
+$('#bcomp').onclick=()=>openForm('compra');$('#bgas').onclick=()=>openForm('gasto');$('#bdin').onclick=()=>openForm('din');
+$('#bint').onclick=$('#bint2').onclick=()=>openForm('int');$('#bret').onclick=()=>openForm('ret');$('#meta').onclick=()=>{if(!readOnly)openForm('meta')};
+document.querySelector('.money').addEventListener('click',e=>{const b=e.target.closest('[data-aj]');if(b&&!readOnly)openForm('aj',b.dataset.aj)});
+document.addEventListener('change',e=>{if(e.target.id==='fl'&&form&&form.kind==='aj')$('#fp').value=balOf(e.target.value,form.id)});
+$('#lsel').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){lote=b.dataset.l;selling=null;pendingDel=null;q='';render()}});
+$('#per').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){period=b.dataset.p;render()}});
+$('#sbox').addEventListener('input',e=>{q=e.target.value;render()});
+document.addEventListener('click',e=>{
+  if(e.target.id==='more'){showAllSold=!showAllSold;return render()}
+  if(e.target.id==='morelog'){showAllLog=!showAllLog;return render()}
+  const wab=e.target.closest('[data-wa]');if(wab){const p=state.phones.find(x=>x.id===+wab.dataset.wa);if(p)copyTxt(waTxt(p),wab);return}
+  if(e.target.id==='cplist'){const st=state.phones.filter(p=>p.p==null&&(lote==='todo'||(p.lote||'L1')===lote)).sort((a,b)=>a.c-b.c);
+    copyTxt('📱 *Disponibles en Modo iPhone*\n\n'+st.map(p=>'• '+[p.n,p.cap,p.col,p.bat!=null?'🔋'+p.bat+'%':'',p.obj!=null?money(p.obj):''].filter(Boolean).join(' · ')).join('\n')+'\n\nEscríbeme para apartar el tuyo 🙌',e.target);return}
+  const s=e.target.closest('[data-sell]');if(s){selling=+s.dataset.sell;pendingDel=null;render();const i=$('#sp');if(i)i.focus();return}
+  if(e.target.closest('[data-cancel]')){selling=null;return render()}
+  const ed=e.target.closest('[data-edit]');if(ed)return openForm('compra',+ed.dataset.edit);
+  const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del,id=+k.slice(1),t=k[0];
+  if(pendingDel!==k){pendingDel=k;return render()}
+  if(t==='p'){const x=state.phones.find(p=>p.id===id);state.phones=state.phones.filter(p=>p.id!==id);if(x)logA('Borró '+x.n+' del inventario (costaba '+money(x.c)+')'+lt(x))}
+  else if(t==='g'){const x=state.gastos.find(g=>g.id===id);state.gastos=state.gastos.filter(g=>g.id!==id);if(x)logA('Borró gasto: '+(x.n||'Gasto')+' '+money(x.p)+lt(x))}
+  else if(t==='d'){const x=state.dinero.find(y=>y.id===id);state.dinero=state.dinero.filter(y=>y.id!==id);if(x)logA('Borró movimiento: '+(x.n||'dinero')+' '+money(x.m)+' ('+(CTA[x.cta]||'')+')'+lt(x))}
+  else if(t==='i'){const x=state.int.find(y=>y.id===id);state.int=state.int.filter(y=>y.id!==id);if(x)logA('Borró interesado: '+x.n)}
+  else{const ph=state.phones.find(p=>p.id===id);if(ph){logA('Deshizo la venta de '+ph.n+' ('+money(ph.p)+')'+lt(ph));ph.p=null;ph.dv=null;ph.cli='';delete ph.ts;delete ph.pv;delete ph.pe}}
+  pendingDel=null;render();save();
+});
+function mixHint(){const sa=$('#sa');if(!sa)return;const m=sa.value==='mix';$('#smix').hidden=!m;
+  const v=num($('#sp').value),pe=num($('#spe').value);$('#smh').textContent=m&&isFinite(v)&&isFinite(pe)?'Entonces en USDT: '+(v-pe).toLocaleString('es-VE',{maximumFractionDigits:2}):''}
+document.addEventListener('change',e=>{if(e.target.id==='sa')mixHint()});
+document.addEventListener('input',e=>{if(e.target.id==='spe'||e.target.id==='sp')mixHint()});
+document.addEventListener('input',e=>{if(e.target.id!=='sp')return;const f=e.target.closest('[data-sellform]'),ph=state.phones.find(p=>p.id===+f.dataset.sellform),v=num(e.target.value);
+  $('#sg').innerHTML=ph&&isFinite(v)?`Con esta venta ${v-ph.c<0?'pierdes':'ganas'}: <b class="${v-ph.c<0?'neg':''}">${esc(money(Math.abs(v-ph.c)))}</b>`:'Escribe el precio y te digo cuánto ganas.'});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-sellform]');if(!f)return;e.preventDefault();
+  const ph=state.phones.find(p=>p.id===+f.dataset.sellform),v=num($('#sp').value),d=$('#sd').value;
+  if(!(v>0))return $('#se').textContent='Escribe en cuánto lo vendiste.';if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return $('#se').textContent='Elige la fecha.';
+  ph.p=v;ph.dv=d;ph.pv=$('#sa').value;if(ph.pv==='mix'){const pe=num($('#spe').value);if(!(pe>=0&&pe<=v)){ph.p=null;ph.dv=null;ph.pv=null;return $('#se').textContent='Revisa la parte en efectivo: va de 0 a '+money(v)+'.'}ph.pe=pe}else delete ph.pe;ph.ts=Date.now();ph.cli=$('#sc').value.trim().slice(0,60);logA('Vendió '+ph.n+' en '+money(v)+' ('+(v-ph.c<0?'perdió ':'ganó ')+money(Math.abs(v-ph.c))+')'+(ph.cli?' a '+ph.cli:'')+lt(ph));selling=null;justSold=ph.id;render();
+  const c=document.querySelector('[data-sold="'+ph.id+'"]');if(c)c.scrollIntoView({block:'center',behavior:'smooth'});save();
+});
+
+// --- panel de admin ---
+const mkey=s=>String(s||'').toLowerCase().replace(/iphone/g,'').replace(/\s+/g,'');
+function fits(i,p){return mkey(i.m)===mkey(p.n)&&(i.max==null||p.obj==null||p.obj<=i.max)}
+function matches(p){return state.int.filter(i=>fits(i,p))}
+function ageCls(p){const n=days(p.dc,today());return n>=30?' old':n>=20?' warm':''}
+function stockX(p){const n=days(p.dc,today()),m=matches(p).length;let h='';
+  if(p.obj!=null)h+=`<div class="obj">Vender en <b>${esc(money(p.obj))}</b> · ganas <b>${esc(money(p.obj-p.c))}</b></div>`;
+  if(n>=30)h+=`<div class="age r">🔴 ${n} días sin venderse: muévelo</div>`;else if(n>=20)h+=`<div class="age o">🟠 ${n} días en stock</div>`;
+  if(m)h+=`<span class="bell">🔔 ${m===1?'1 interesado':m+' interesados'}</span>`;return h}
+function modsDL(){return `<datalist id="mods">${[...new Set(state.phones.map(p=>p.n))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+function modelStats(n){const k=mkey(n),sold=state.phones.filter(p=>p.p!=null&&mkey(p.n)===k),pr=sold.map(p=>p.p),dd=sold.filter(p=>p.dc&&p.dv);
+  return{n:sold.length,avg:sold.length?pr.reduce((a,b)=>a+b,0)/sold.length:0,min:sold.length?Math.min(...pr):0,max:sold.length?Math.max(...pr):0,
+    ad:dd.length?Math.round(dd.reduce((s,p)=>s+days(p.dc,p.dv),0)/dd.length):null,stock:state.phones.filter(p=>p.p==null&&mkey(p.n)===k).length,ints:state.int.filter(i=>mkey(i.m)===k).length}}
+function calcOut(){if(!form||form.kind!=='calc')return;const o=$('#cout');if(!o)return;const n=$('#fn').value.trim(),c=num($('#fc').value);
+  if(!n){o.textContent='Escribe el modelo y el precio.';return}const s=modelStats(n);let h='';
+  if(s.n){h+=`Lo has vendido <b>${s.n} ${s.n===1?'vez':'veces'}</b>, en promedio a <b>${esc(money(Math.round(s.avg)))}</b>${s.n>1?` (entre ${esc(money(s.min))} y ${esc(money(s.max))})`:''}.`;
+    if(s.ad!=null)h+=` Tarda unos <b>${s.ad} ${s.ad===1?'día':'días'}</b> en venderse.`;
+    if(isFinite(c)){const g=s.avg-c;h+=`<br>Si lo compras en ${esc(money(c))}, ganarías unos <b class="${g<0?'neg':''}">${esc(money(Math.round(g)))}</b>.`}}
+  else h+='Todavía no has vendido ese modelo, así que no hay precio de referencia.';
+  if(s.stock)h+=`<br>Ya tienes <b>${s.stock}</b> en inventario.`;
+  if(s.ints)h+=`<br>🔔 Tienes <b>${s.ints}</b> ${s.ints===1?'interesado':'interesados'} buscándolo.`;
+  o.innerHTML=h}
+function objHint(){const h=$('#foh');if(!h)return;const c=num($('#fc').value),o=num($('#fo').value);
+  h.innerHTML=isFinite(c)&&isFinite(o)?`Ganarías <b class="${o-c<0?'neg':''}">${esc(money(o-c))}</b>`:''}
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='fn'||id==='fc')calcOut();if(id==='fo'||id==='fc')objHint()});
+function waTxt(p){return ['📱 *'+p.n+'*',p.cap?'💾 '+p.cap:'',p.col?'🎨 '+p.col:'',p.bat!=null?'🔋 Batería '+p.bat+'%':'',p.obj!=null?'💵 '+money(p.obj):''].filter(Boolean).join('\n')+'\n\nModo iPhone · Escríbeme para apartarlo 🙌'}
+function copyTxt(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent=btn.classList.contains('ico')?'✓':'✓ Copiado';setTimeout(()=>{btn.textContent=o},1500)};
+  const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}catch(e){}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+function doc(){
+  const json=JSON.stringify(state).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(document.title)+'</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"><style>'+CSS+'</style></head><body><script id="data" type="application/json">'+json+'<\/script><script>'+SRC+'<\/script></body></html>';
+}
+const artP=(window.claude&&claude.use)?claude.use('artifact').catch(()=>null):Promise.resolve(null);
+async function save(){
+  art=await artP;
+  if(art){try{await art.publish(doc())}catch(e){const m=String(e&&(e.code||e.message||e));
+      if(/not_granted|not_writer/.test(m)){readOnly=true;$('#note').textContent='Solo puedes ver esta página; no puedes anotar.';render()}
+      else if(!/conflict/.test(m))$('#note').textContent='No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'}}
+  else{try{localStorage.setItem('misventas2',JSON.stringify(state))}catch(e){}}
+}
+artP.then(a=>{art=a;if(!a){try{const s=JSON.parse(localStorage.getItem('misventas2')||'null');if(s&&!state.phones.length&&!state.gastos.length){state=norm(s);render()}}catch(e){}
+  $('#note').textContent='Tus datos se guardan solo en este dispositivo.'}});
+// Entrada: código de admin o modo usuario (solo ver)
+const ADMIN_CODE='0000';
+let role=null;try{role=sessionStorage.getItem('mv_role')}catch(e){}
+function enter(r){role=r;try{sessionStorage.setItem('mv_role',r)}catch(e){}
+  readOnly=r!=='admin';selling=null;pendingDel=null;
+  $('#who').textContent=r==='admin'?'Admin':'Usuario · solo ver';
+  document.body.classList.remove('locked');$('#gate').hidden=true;render();window.scrollTo(0,0)}
+function lock(){role=null;try{sessionStorage.removeItem('mv_role')}catch(e){}
+  readOnly=true;selling=null;pendingDel=null;form=null;$('#fz').innerHTML='';
+  document.body.classList.add('locked');$('#gate').hidden=false;$('#gc').value='';$('#ge').textContent='';render()}
+$('#gf').addEventListener('submit',e=>{e.preventDefault();
+  if($('#gc').value.trim()===ADMIN_CODE)enter('admin');
+  else{$('#ge').textContent='Código incorrecto. Inténtalo de nuevo.';$('#gc').value='';$('#gc').focus()}});
+$('#gu').onclick=()=>enter('user');
+$('#out').onclick=lock;
+if(role==='admin'||role==='user')enter(role);else lock();
+}
+</script></body></html>
